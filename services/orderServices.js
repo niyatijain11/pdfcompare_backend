@@ -18,14 +18,18 @@ async upload(body, file, user) {
             };
         }
 
-        const newOrder = await Orders.create({
-            userId: user.id,
-            orderTitle,
-            orderDescription,
-            fileName: file.originalname,
-            filePath: file.path,
-            uploadedAt: new Date()
-        });
+      const serverUrl = process.env.SERVER_URL || "http://localhost:5000";
+
+const fileUrl = `${serverUrl}/uploads/${file.filename}`;
+
+const newOrder = await Orders.create({
+    userId: user.id,
+    orderTitle,
+    orderDescription,
+    fileName: file.originalname,
+    filePath: fileUrl,
+    uploadedAt: new Date()
+});
 
         const allRules = await Rules.findAll();
         const form = new FormData();
@@ -88,18 +92,18 @@ async upload(body, file, user) {
             status: 200,
             message: "Comparison completed successfully.",
             apiData: {
-                orderId: newOrder.orderId,
-                orderTitle: newOrder.orderTitle,
-                orderDescription: newOrder.orderDescription,
-                fileName: newOrder.fileName,
-                uploadedAt: newOrder.uploadedAt,
-                percentage: percentage,
-                totalRules: allRules.length,
-                passedRules: passCount,
-                failedRules: allRules.length - passCount,
-                results: responseArray
-            }
-        };
+    orderId: newOrder.orderId,
+    orderTitle: newOrder.orderTitle,
+    orderDescription: newOrder.orderDescription,
+    fileName: newOrder.fileName,
+    filePath: newOrder.filePath,
+    uploadedAt: newOrder.uploadedAt,
+    percentage: percentage,
+    totalRules: allRules.length,
+    passedRules: passCount,
+    failedRules: allRules.length - passCount,
+    results: responseArray
+}};
     } catch (error) {
         console.log(error);
         return {
@@ -114,14 +118,15 @@ async history(user) {
             where: {
                 userId: user.id
             },
-            attributes: [
-                "orderId",
-                "orderTitle",
-                "orderDescription",
-                "fileName",
-                "percentage",
-                "uploadedAt"
-            ],
+         attributes: [
+    "orderId",
+    "orderTitle",
+    "orderDescription",
+    "fileName",
+    "filePath",
+    "percentage",
+    "uploadedAt"
+],
             order: [
                 ["uploadedAt", "DESC"]
             ]
@@ -147,13 +152,14 @@ async history(user) {
             where: {
                 orderId: orderId,
                 userId: user.id},
-            attributes: [
-                "orderTitle",
-                "orderDescription",
-                "fileName",
-                "uploadedAt",
-                "percentage"
-            ]});
+       attributes: [
+    "orderTitle",
+    "orderDescription",
+    "fileName",
+    "filePath",
+    "uploadedAt",
+    "percentage"
+]});
         if (!order) {
             return {
                 status: 404,
@@ -183,12 +189,13 @@ async history(user) {
             status: 200,
             message: "Comparison fetched successfully.",
             apiData: {
-                orderTitle: order.orderTitle,
-                orderDescription: order.orderDescription,
-                fileName: order.fileName,
-                uploadedAt: order.uploadedAt,
-                percentage: order.percentage,
-                results: comparison
+    orderTitle: order.orderTitle,
+    orderDescription: order.orderDescription,
+    fileName: order.fileName,
+    filePath: order.filePath,
+    uploadedAt: order.uploadedAt,
+    percentage: order.percentage,
+    results: comparison
             }};
     } catch (error) {
         console.log(error);
